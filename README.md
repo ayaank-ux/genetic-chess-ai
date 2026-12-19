@@ -24,35 +24,44 @@ Training scores                                  │
 - **Building the next generation:** The best players carry over unchanged (elitism). Tournament selection picks the highest scorer from a random group for each parent. Uniform crossover gives each parent a 50% chance of passing on any given weight. Gaussian mutation adds small random changes, with a separate scale and limits for each adjustable weight.
 - **Measuring progress:** Each generation’s champion plays the baseline, past champions and optionally Stockfish on openings reserved for benchmarking. These games don’t affect parent selection.
 
+## Getting Started
 
-## Run it
-
-Install Python 3.12+ and [uv](https://docs.astral.sh/uv/), then run these commands from the project folder to see the engine’s preferred opening move.
+Install Python 3.12+ and [uv](https://docs.astral.sh/uv/), then install the dependencies.
 
 ```bash
 uv sync --locked
-uv run genetic-chess-ai evaluate --depth 2
 ```
 
+## Training the AI
 
-Train two generations that have a population of 4. Use a fresh directory for each `--output`.
+**Default settings**
 
 ```bash
-uv run genetic-chess-ai train --output runs/demo --population 4 --elites 1 --generations 2 --depth 1
+uv run genetic-chess-ai train --output runs/training
 ```
 
-The latest champion’s weights are in `runs/demo/champion.json`. Play it as White against the baseline, then benchmark it with both colors across four openings.
+**Custom settings**
 
 ```bash
-uv run genetic-chess-ai play --white runs/demo/champion.json --output runs/game
-uv run genetic-chess-ai benchmark --genome runs/demo/champion.json --output runs/benchmark
+uv run genetic-chess-ai train --output runs/custom \
+  --population 12 \
+  --generations 10 \
+  --elites 2 \
+  --tournament-size 3 \
+  --mutation-rate 0.3 \
+  --mutation-scale 1.0 \
+  --mutation-only \
+  --depth 2 \
+  --max-plies 160 \
+  --pairing-rounds 1 \
+  --archive-size 2 \
+  --benchmark-openings 2 \
+  --seed 42
 ```
 
-You can replay the game by opening `runs/game/game.pgn` in a chess viewer.
-
-To benchmark against [Stockfish](https://stockfishchess.org/download/), add `--stockfish /path/to/stockfish` to the benchmark command and change the output directory.
+**View all available options**
 
 ```bash
-# Train for two more generations
-uv run genetic-chess-ai resume runs/demo --generations 2
+uv run genetic-chess-ai train --help
+uv run genetic-chess-ai resume --help
 ```
